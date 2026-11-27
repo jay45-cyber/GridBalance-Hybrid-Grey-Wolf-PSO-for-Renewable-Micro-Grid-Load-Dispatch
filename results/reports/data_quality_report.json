@@ -3,7 +3,7 @@
   "doi": "10.6084/m9.figshare.29374640",
   "files": {
     "solar_pv_bus33": {
-      "file_path": "data/raw/node_33_solar_1.csv",
+      "file_path": "data/raw\\node_33_solar_1.csv",
       "total_rows": 35040,
       "columns": [
         "timestamp",
@@ -22,7 +22,7 @@
       "status": "VALID"
     },
     "wind_bus22": {
-      "file_path": "data/raw/node_22_wind_1.csv",
+      "file_path": "data/raw\\node_22_wind_1.csv",
       "total_rows": 35040,
       "columns": [
         "timestamp",
