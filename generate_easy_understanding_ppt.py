@@ -94,7 +94,7 @@ def create_easy_presentation():
     pill.fill.fore_color.rgb = C_TEAL
     pill.line.fill.background()
     p_pill = pill.text_frame.paragraphs[0]
-    p_pill.text = "SMART ENERGY OPTIMIZATION — MADE SIMPLE"
+    p_pill.text = "M.TECH RESEARCH PROJECT DEFENSE"
     p_pill.alignment = PP_ALIGN.CENTER
     p_pill.font.size = Pt(10.5)
     p_pill.font.bold = True
@@ -105,7 +105,7 @@ def create_easy_presentation():
     tf1 = t_box1.text_frame
     tf1.word_wrap = True
     p1 = tf1.paragraphs[0]
-    p1.text = "GridBalance: How to Power a Microgrid\nwith Green Energy at Lowest Cost"
+    p1.text = "GridBalance — Hybrid Grey Wolf–PSO for\nRenewable Micro-Grid Load Dispatch"
     p1.font.size = Pt(28)
     p1.font.bold = True
     p1.font.color.rgb = C_WHITE
@@ -115,8 +115,8 @@ def create_easy_presentation():
     tf_sub1 = sub_box1.text_frame
     tf_sub1.word_wrap = True
     ps1 = tf_sub1.paragraphs[0]
-    ps1.text = "Combining Nature's Grey Wolves and Particle Swarms to coordinate Solar, Wind, Batteries, and the Utility Grid without blackouts."
-    ps1.font.size = Pt(14)
+    ps1.text = "A Plain-English, Visual Guide to Coordinating Solar PV, Wind, Battery Storage, and Utility Grid Interconnection"
+    ps1.font.size = Pt(13.5)
     ps1.font.color.rgb = RGBColor(226, 232, 240)
 
     # 3 Summary Cards
@@ -566,9 +566,27 @@ def create_easy_presentation():
     out_root = os.path.abspath("GridBalance_Easy_Understanding_Presentation.pptx")
     out_rep = os.path.abspath("results/reports/GridBalance_Easy_Understanding_Presentation.pptx")
 
-    prs.save(out_root)
-    prs.save(out_rep)
-    print(f"Successfully generated easy-understanding PPT:\n- {out_root} ({os.path.getsize(out_root):,} bytes)\n- {out_rep} ({os.path.getsize(out_rep):,} bytes)")
+    saved_paths = []
+    # Try saving to results/reports first
+    try:
+        prs.save(out_rep)
+        saved_paths.append(out_rep)
+    except PermissionError:
+        print(f"Warning: {out_rep} is currently open in PowerPoint.")
+
+    # Try saving to root
+    try:
+        prs.save(out_root)
+        saved_paths.append(out_root)
+    except PermissionError:
+        print(f"Warning: {out_root} is currently open in PowerPoint.")
+        alt_root = os.path.abspath("GridBalance_Easy_Understanding_Presentation_Updated.pptx")
+        prs.save(alt_root)
+        saved_paths.append(alt_root)
+
+    print("Successfully generated easy-understanding PPT with updated topic name:")
+    for p in saved_paths:
+        print(f"- {p} ({os.path.getsize(p):,} bytes)")
 
 if __name__ == "__main__":
     create_easy_presentation()

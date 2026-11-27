@@ -1,15 +1,17 @@
-# GridBalance — Smart Renewable Energy Dispatch Explained Simply
+# GridBalance — Hybrid Grey Wolf–PSO for Renewable Micro-Grid Load Dispatch
 ## An Intuitive, Plain-English Presentation Deck
 
 **Authors**: Jay Kushwaha & Kriti Nishad  
 **Supervisor**: Dr.  
 **Department**: Artificial Intelligence & Machine Learning, Lovely Professional University  
-**Topic**: Hybrid Grey Wolf–PSO for Renewable Micro-Grid Load Dispatch  
+**Project Topic**: GridBalance — Hybrid Grey Wolf–PSO for Renewable Micro-Grid Load Dispatch  
 
 ---
 
-### Slide 1: Welcome & The Big Picture
-#### "How to Power a Microgrid with Green Energy at Lowest Cost"
+### Slide 1: Title Slide
+#### GridBalance — Hybrid Grey Wolf–PSO for Renewable Micro-Grid Load Dispatch
+*A Plain-English, Visual Guide to Coordinating Solar PV, Wind, Battery Storage, and Utility Grid Interconnection*
+
 - **The Core Goal**: Deliver 100% reliable electricity to homes and businesses 24 hours a day while minimizing expensive utility grid purchases, carbon emissions, and battery wear.
 - **The Core Innovation**: Hybrid Grey Wolf–PSO (combining the wide exploration of wild grey wolf packs with the precision speed of particle swarms).
 - **The Verified Proof**: 100% physical feasibility across 40 benchmark runs using authentic Nature Scientific Data DDRE-33 real solar and wind time-series on the standard IEEE 33-bus radial power feeder.

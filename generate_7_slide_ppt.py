@@ -96,7 +96,7 @@ def create_presentation():
     tf1 = t_box.text_frame
     tf1.word_wrap = True
     p1 = tf1.paragraphs[0]
-    p1.text = "GridBalance: Hybrid Grey Wolf–PSO for Renewable Micro-Grid Load Dispatch"
+    p1.text = "GridBalance — Hybrid Grey Wolf–PSO for\nRenewable Micro-Grid Load Dispatch"
     p1.font.size = Pt(30)
     p1.font.bold = True
     p1.font.color.rgb = C_WHITE
