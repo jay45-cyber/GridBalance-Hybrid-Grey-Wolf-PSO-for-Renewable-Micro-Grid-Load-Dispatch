@@ -340,6 +340,70 @@ elif section == "F. Run Optimization":
         )
         st.plotly_chart(fig_conv, use_container_width=True)
 
+        # Interactive 24-Hour Dispatch Profile for This Run
+        st.markdown("### 24-Hour Energy Dispatch Schedule & Battery Dynamics")
+        hours = list(range(1, T + 1))
+
+        fig_disp = go.Figure()
+        fig_disp.add_trace(go.Bar(x=hours, y=d["p_solar"], name="Solar PV (kW)", marker_color="#F39C12"))
+        fig_disp.add_trace(go.Bar(x=hours, y=d["p_wind"], name="Wind Turbine (kW)", marker_color="#2980B9"))
+        fig_disp.add_trace(go.Bar(x=hours, y=d["p_battery_discharge"], name="Battery Discharge (kW)", marker_color="#27AE60"))
+        fig_disp.add_trace(go.Bar(x=hours, y=-d["p_battery_charge"], name="Battery Charge (kW)", marker_color="#16A085"))
+        fig_disp.add_trace(go.Bar(x=hours, y=d["p_grid_import"], name="Grid Import (kW)", marker_color="#8E44AD"))
+        if np.any(d["p_grid_export"] > 0):
+            fig_disp.add_trace(go.Bar(x=hours, y=-d["p_grid_export"], name="Grid Export (kW)", marker_color="#D35400"))
+        fig_disp.add_trace(go.Scatter(x=hours, y=scen["load_demand_kw"], mode="lines+markers", name="Load Demand (kW)", line=dict(color="#C0392B", width=3)))
+        fig_disp.update_layout(
+            barmode="relative",
+            title=f"24-Hour Dispatch Profile ({st.session_state['last_run_algo']} on Day {selected_day})",
+            xaxis_title="Hour of Day",
+            yaxis_title="Power (kW)",
+            template="plotly_white",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+        )
+        st.plotly_chart(fig_disp, use_container_width=True)
+
+        # Interactive Battery SOC Profile for This Run
+        fig_soc = go.Figure()
+        soc_hours = list(range(0, T + 1))
+        soc_pct = [s * 100 for s in d["soc_trajectory"]]
+        fig_soc.add_trace(go.Scatter(x=soc_hours, y=soc_pct, mode="lines+markers", name="Battery SOC (%)", line=dict(color="#27AE60", width=3)))
+        fig_soc.add_hline(y=90.0, line_dash="dash", line_color="#E74C3C", annotation_text="SOC Max (90%)", annotation_position="top right")
+        fig_soc.add_hline(y=20.0, line_dash="dash", line_color="#E74C3C", annotation_text="SOC Min (20%)", annotation_position="bottom right")
+        fig_soc.add_hline(y=50.0, line_dash="dot", line_color="#7F8C8D", annotation_text="Target/Initial SOC (50%)", annotation_position="top left")
+        fig_soc.update_layout(
+            title=f"Battery SOC Trajectory — Initial: {d.get('soc_initial', 0.5)*100:.1f}% → Final: {d.get('soc_final', 0.5)*100:.2f}% (Tolerance: ≤1.0%)",
+            xaxis_title="Hour",
+            yaxis_title="State of Charge (%)",
+            yaxis_range=[15, 95],
+            template="plotly_white"
+        )
+        st.plotly_chart(fig_soc, use_container_width=True)
+
+        # Download Numerical Dispatch Schedule for This Run
+        df_run_sched = pd.DataFrame({
+            "hour": hours,
+            "solar_dispatched_kw": np.round(d["p_solar"], 2),
+            "wind_dispatched_kw": np.round(d["p_wind"], 2),
+            "battery_net_kw": np.round(d["p_battery"], 2),
+            "battery_discharge_kw": np.round(d["p_battery_discharge"], 2),
+            "battery_charge_kw": np.round(d["p_battery_charge"], 2),
+            "grid_import_kw": np.round(d["p_grid_import"], 2),
+            "grid_export_kw": np.round(d["p_grid_export"], 2),
+            "load_demand_kw": np.round(scen["load_demand_kw"], 2),
+            "soc_end": np.round(d["soc_trajectory"][1:], 4)
+        })
+        with st.expander("📋 View & Download Numerical Dispatch Schedule for This Run"):
+            st.dataframe(df_run_sched)
+            st.download_button(
+                label=f"📥 Download {st.session_state['last_run_algo']} Schedule (CSV)",
+                data=df_run_sched.to_csv(index=False),
+                file_name=f"{st.session_state['last_run_algo'].lower().replace(' ', '_')}_day{selected_day}_schedule.csv",
+                mime="text/csv"
+            )
+    else:
+        st.info("💡 **Ready to Optimize:** Select an algorithm and parameters in the sidebar, then click **🚀 Run Dispatch Optimization** to compute optimal hourly dispatch, verify all constraints, and visualize interactive power balance.")
+
 
 # ------------------------------------------------------------------------------
 # SECTION G: Algorithm Comparison
@@ -375,12 +439,30 @@ elif section == "G. Algorithm Comparison":
 elif section == "H. Energy Dispatch Results":
     st.title("H. Microgrid Energy Dispatch Schedule")
 
-    if os.path.exists("results/graphs/04_energy_dispatch_distribution.png"):
-        st.image("results/graphs/04_energy_dispatch_distribution.png", caption="Optimal 24-Hour Multi-Source Energy Dispatch Stack")
-
     schedule_path = "results/metrics/hybrid_dispatch_schedule.csv"
     if os.path.exists(schedule_path):
         df_sched = pd.read_csv(schedule_path)
+
+        # Interactive 24-Hour Multi-Source Dispatch Stack
+        fig_h = go.Figure()
+        fig_h.add_trace(go.Bar(x=df_sched["hour"], y=df_sched["solar_dispatched_kw"], name="Solar PV (kW)", marker_color="#F39C12"))
+        fig_h.add_trace(go.Bar(x=df_sched["hour"], y=df_sched["wind_dispatched_kw"], name="Wind Turbine (kW)", marker_color="#2980B9"))
+        fig_h.add_trace(go.Bar(x=df_sched["hour"], y=df_sched["battery_discharge_kw"], name="Battery Discharge (kW)", marker_color="#27AE60"))
+        fig_h.add_trace(go.Bar(x=df_sched["hour"], y=-df_sched["battery_charge_kw"], name="Battery Charge (kW)", marker_color="#16A085"))
+        fig_h.add_trace(go.Bar(x=df_sched["hour"], y=df_sched["grid_import_kw"], name="Grid Import (kW)", marker_color="#8E44AD"))
+        if "grid_export_kw" in df_sched.columns and np.any(df_sched["grid_export_kw"] > 0):
+            fig_h.add_trace(go.Bar(x=df_sched["hour"], y=-df_sched["grid_export_kw"], name="Grid Export (kW)", marker_color="#D35400"))
+        fig_h.add_trace(go.Scatter(x=df_sched["hour"], y=df_sched["load_demand_kw"], mode="lines+markers", name="Load Demand (kW)", line=dict(color="#C0392B", width=3)))
+        fig_h.update_layout(
+            barmode="relative",
+            title="Interactive 24-Hour Multi-Source Dispatch Profile (Hover over bars to inspect hourly values)",
+            xaxis_title="Hour of Day",
+            yaxis_title="Power (kW)",
+            template="plotly_white",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+        )
+        st.plotly_chart(fig_h, use_container_width=True)
+
         st.markdown("### Numerical Dispatch Schedule")
         st.dataframe(df_sched)
         st.download_button(
@@ -389,6 +471,10 @@ elif section == "H. Energy Dispatch Results":
             file_name="hybrid_dispatch_schedule.csv",
             mime="text/csv"
         )
+
+    if os.path.exists("results/graphs/04_energy_dispatch_distribution.png"):
+        with st.expander("🖼️ View Publication-Quality Static Chart (Matplotlib)"):
+            st.image("results/graphs/04_energy_dispatch_distribution.png", caption="Optimal 24-Hour Multi-Source Energy Dispatch Stack")
 
 
 # ------------------------------------------------------------------------------
